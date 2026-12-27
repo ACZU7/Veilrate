@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veilrate · Compare a wedding photography extra</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f4ed;color:#352b29;font:16px/1.5 system-ui,sans-serif;margin:auto;max-width:830px;padding:clamp(18px,5vw,53px)}
+header{border-bottom:1px solid #c8b9ac;padding-bottom:16px;display:flex;justify-content:space-between;align-items:baseline}
+header b,h1{font:normal 35px Georgia,serif;letter-spacing:-.04em}header small{letter-spacing:.13em;text-transform:uppercase;font-size:11px}h1{font-size:clamp(38px,6vw,56px);margin:36px 0 14px;line-height:1.04}
+form{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}label{font-weight:600;font-size:14px}input{display:block;width:100%;padding:12px;border:1px solid #b4a59b;border-radius:5px;margin-top:6px;font:19px system-ui;color:inherit}
+output{display:block;background:#592f40;color:white;padding:21px;border-radius:8px;font:26px/1.25 Georgia,serif}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:14px 4px;border-bottom:1px solid #d1c6b8}th:first-child{text-align:left}
+a{color:#592f40;font-weight:650;text-underline-offset:4px}footer{margin-top:27px}p{max-width:64ch}small{font-size:14px}
+@media(max-width:570px){form{grid-template-columns:1fr;gap:10px}table{font-size:14px}header small{font-size:10px}td{overflow-wrap:anywhere}output{font-size:23px}}
+@media print{footer{display:none}output{color:#352b29;border:1px solid #352b29;background:white}}
+</style>
+<header><b>Veilrate</b><small>Studio exercise &nbsp; / &nbsp; GBP</small></header>
+<main>
+<h1>How much more is due at booking?</h1>
+<p>Compare a wedding package with and without an extra. Start with a second photographer, then try an album or another hour of coverage.</p>
+<form id="inputs">
+<label>Package (£)<input id="base" type="number" min="1" max="9999999" step="1" required value="2200"></label>
+<label>Extra (£)<input id="extra" type="number" min="0" max="9999999" step="1" required value="450"></label>
+<label>Deposit (%)<input id="rate" type="number" min="0" max="100" step="1" required value="25"></label>
+</form>
+<output id="result" aria-live="polite"></output>
+<table aria-label="Comparison in pounds"><thead><tr><th scope="col">Amount</th><th scope="col">Package</th><th scope="col">With extra</th></tr></thead>
+<tbody><tr><th scope="row">Estimate</th><td></td><td></td></tr><tr><th scope="row">Deposit</th><td></td><td></td></tr><tr><th scope="row">Balance</th><td></td><td></td></tr></tbody></table>
+<p><small>Example only. Enter whole pounds and a whole percentage. Check terms with the studio before booking. This page keeps calculations in your browser.</small></p>
+</main>
+<footer><a href="https://veilrate.slateghost64.chatgpt.site/studio?utm_source=demo&amp;utm_medium=referral&amp;utm_campaign=github">Build a free guide with your own prices →</a></footer>
+<script id="math">
+function quote(pounds, rate) {
+  const total = pounds * 100;
+  const deposit = pounds * rate;
+  return { total, deposit, balance: total - deposit };
+}
+</script>
+<script>
+const form = document.querySelector('form');
+const output = document.querySelector('output');
+const cells = document.querySelectorAll('td');
+const money = new Intl.NumberFormat('en-GB', {style:'currency', currency:'GBP'});
+const gbp = pence => money.format(pence / 100);
+function redraw() {
+  if (!form.checkValidity()) {
+    output.textContent = 'Use a positive package price, an extra of £0 or more and a deposit from 0 to 100%. Enter whole numbers up to seven digits.';
+    cells.forEach(cell => cell.textContent = '—');
+    return;
+  }
+  const [price, extra, rate] = Array.from(form.querySelectorAll('input'), input => input.valueAsNumber);
+  const a = quote(price,rate), b = quote(price+extra,rate);
+  output.textContent = 'The extra adds ' + gbp(b.deposit-a.deposit) + ' to the deposit and ' + gbp(b.balance-a.balance) + ' to the balance.';
+  [a.total,b.total,a.deposit,b.deposit,a.balance,b.balance].forEach((value,i)=> cells[i].textContent = gbp(value));
+}
+form.addEventListener('input',redraw);
+form.addEventListener('submit',event=>event.preventDefault());
+redraw();
+</script>
+</html>
